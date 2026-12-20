@@ -69,12 +69,26 @@ function makePerson(id){let g=new THREE.Group(),cloth=mat(colors[id]),skin=id?0x
 function makeTrafficCar(color,x,z,dir,seats){let g=new THREE.Group();box(g,0,.85,0,2.65,.82,4.8,color);box(g,0,1.52,-.15,2.25,.72,2.55,0x294555);for(let wx of [-1.36,1.36])for(let wz of [-1.55,1.55]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,14),mat(0x111820));w.rotation.z=Math.PI/2;w.position.set(wx,.4,wz);g.add(w)}for(let xw of [-.7,.7]){box(g,xw,1.05,2.42,.38,.14,.06,0xffe8b2);box(g,xw,1.05,-2.42,.38,.14,.06,0xff332b)}// visible cabin seat silhouettes: driver plus one or three passenger positions
 let seatXs=seats===4?[-.65,.65,-.65,.65]:[-.65,.65],seatZ=seats===4?[.55,.55,-.65,-.65]:[.45,-.65];for(let i=0;i<seats;i++){box(g,seatXs[i],1.15,seatZ[i],.48,.5,.48,0x252e38);sphere(g,seatXs[i],1.58,seatZ[i],.18,0xb78b6a)}g.position.set(x,0,z);g.rotation.y=dir>0?0:Math.PI;g.userData={dir,speed:5+Math.random()*5,seats};scene.add(g);traffic.push(g);return g}
 function facadeTexture(base){let c=document.createElement('canvas');c.width=256;c.height=512;let x=c.getContext('2d');x.fillStyle='#'+base.toString(16).padStart(6,'0');x.fillRect(0,0,256,512);let g=x.createLinearGradient(0,0,256,0);g.addColorStop(0,'#ffffff18');g.addColorStop(.5,'#00000008');g.addColorStop(1,'#00000030');x.fillStyle=g;x.fillRect(0,0,256,512);for(let y=18;y<500;y+=42){for(let xx=15;xx<250;xx+=38){x.fillStyle=Math.random()>.12?'#9dd5df':'#283d4a';x.fillRect(xx,y,23,25);x.fillStyle='#ffffff30';x.fillRect(xx,y,23,3);x.fillStyle='#182b38';x.fillRect(xx+10,y+25,3,5)}}for(let y=0;y<512;y+=128){x.fillStyle='#101e29aa';x.fillRect(0,y,256,5)}let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer?.capabilities.getMaxAnisotropy?.()||4;return t}
-function addTree(x,z){let t=box(scene,x,1.4,z,.5,2.8,.5,0x65482f);sphere(scene,x,3.8,z,2.5,0x2e6748)}
+function addTree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,4.2,7),mat(0x63452f));trunk.position.set(x,2.1,z);scene.add(trunk);for(let j=0;j<3;j++){let crown=new THREE.Mesh(new THREE.ConeGeometry(2.05-j*.28,2.4,8),mat(j===1?0x28684a:0x347b55));crown.position.set(x,4.1+j*1.05,z);scene.add(crown)}}
+function createDetailedBuilding(x,z,w,d,h,style,mats){
+ const g=new THREE.Group();g.position.set(x,0,z);const base=style%2?0x35434a:0x59636a;
+ const main=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats[style%mats.length]);main.position.y=h/2;g.add(main);
+ const podium=new THREE.Mesh(new THREE.BoxGeometry(w+1.4,2.1,d+1.4),mat(base));podium.position.y=1.05;g.add(podium);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1.1,.65,d+1.1),mat(0x303d45));roof.position.y=h+.22;g.add(roof);
+ const parapet=new THREE.Mesh(new THREE.BoxGeometry(w+1.35,.75,d+1.35),mat(0x53636b));parapet.position.y=h+.72;g.add(parapet);
+ for(const side of [-1,1]){
+  const awn=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.22,.34),mat(0x263b47));awn.position.set(0,3,side*(d/2+.17));g.add(awn);
+  for(let floor=1;floor<Math.floor(h/4.1);floor++){const ledge=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.13,.24),mat(0xd1c8b4));ledge.position.set(0,floor*4.1,side*(d/2+.13));g.add(ledge)}
+ }
+ const core=new THREE.Mesh(new THREE.BoxGeometry(Math.max(2,w*.16),h*.72,Math.max(2,d*.16)),mat(0x34444d));core.position.set(w*.28,h*.56,-d*.28);g.add(core);
+ const rooftop=new THREE.Mesh(new THREE.BoxGeometry(w*.28,1.8,d*.24),mat(0x59656a));rooftop.position.set(-w*.22,h+1.25,d*.2);g.add(rooftop);
+ scene.add(g);return g
+}
 function addCurvedDetail(points,radius,color){let curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));let mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(48,points.length*12),radius,8,false),mat(color));scene.add(mesh);return mesh}
 function buildWorld(){
  gltfLoader=new THREE.GLTFLoader();
- scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9ca);scene.fog=new THREE.Fog(0x91b9ca,130,520);camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
- scene.add(new THREE.HemisphereLight(0xd8edff,0x58614c,1.55));let sun=new THREE.DirectionalLight(0xffe1b7,2.2);sun.position.set(-100,150,70);scene.add(sun);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x789aaa);scene.fog=new THREE.Fog(0x789aaa,190,680);camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
+ scene.add(new THREE.HemisphereLight(0xc6dcf0,0x35443e,.82));let sun=new THREE.DirectionalLight(0xffe4c4,1.15);sun.position.set(-100,150,70);scene.add(sun);
  box(scene,0,-.8,0,700,1,700,0x66845c);
  let waterUniforms={uTime:{value:0},uColorA:{value:new THREE.Color(0x064b66)},uColorB:{value:new THREE.Color(0x39a9b8)}};
  let waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,vertexShader:'varying vec3 vPos;void main(){vec4 wp=modelMatrix*vec4(position,1.0);vPos=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}',fragmentShader:'uniform float uTime;uniform vec3 uColorA;uniform vec3 uColorB;varying vec3 vPos;void main(){float wave=sin(vPos.x*.035+uTime*.55)*.5+sin(vPos.z*.09-uTime*.38)*.5;float glint=pow(max(0.0,sin(vPos.x*.11+vPos.z*.07+uTime)),10.0);vec3 c=mix(uColorA,uColorB,smoothstep(-.7,.8,wave));c+=vec3(.25,.34,.38)*glint;gl_FragColor=vec4(c,1.0);}',side:THREE.DoubleSide});
@@ -84,8 +98,15 @@ function buildWorld(){
  // Smooth curved waterfront promenade and a sculpted boulevard edge.
  addCurvedDetail([[-150,.08,-245],[-110,.08,-255],[-65,.08,-260],[0,.08,-258],[70,.08,-248],[130,.08,-230],[185,.08,-205]],.34,0xc4b89a);
  addCurvedDetail([[-150,.12,-239],[-105,.12,-249],[-60,.12,-254],[0,.12,-252],[70,.12,-242],[130,.12,-224],[185,.12,-199]],.09,0xe9d7a9);
- const facades=[0x8397a2,0xb9aa95,0x6e8795,0x9daeb1,0x887f77,0x526d7d];const facadeMaps=facades.map(facadeTexture);
- for(let x=-270;x<=270;x+=42)for(let z=-270;z<=270;z+=42){if(Math.abs(x)<22||Math.abs(z)<22||z<-250)continue;let w=17+Math.random()*7,d=16+Math.random()*7,h=16+Math.random()*65,c=facades[Math.floor(Math.random()*facades.length)];let building=box(scene,x,h/2,z,w,h,d,c);building.material=new THREE.MeshStandardMaterial({map:facadeMaps[facades.indexOf(c)],roughness:.88,metalness:.04});box(scene,x,h+.3,z,w+.5,.6,d+.5,0x344955);/* Windows are baked into shared facade textures to avoid thousands of extra draw calls. */}
+ const facades=[0x687d88,0x9a8d7b,0x536c79,0x87999b,0x756f68,0x405c6d];const facadeMaps=facades.map(facadeTexture);const facadeMats=facadeMaps.map(t=>new THREE.MeshStandardMaterial({map:t,roughness:.78,metalness:.08}));
+ // Replace primitive placeholder blocks with a varied, layered coastal-city skyline.
+ let buildingIndex=0;
+ for(let x=-270;x<=270;x+=42)for(let z=-270;z<=270;z+=42){
+  if(Math.abs(x)<22||Math.abs(z)<22||z<-250)continue;
+  const w=18+Math.random()*8,d=17+Math.random()*8;
+  const h=22+Math.random()*58+(Math.abs(x)>170?Math.random()*22:0);
+  createDetailedBuilding(x,z,w,d,h,buildingIndex++,facadeMats);
+ }
  for(let i=0;i<38;i++){let x=(Math.random()-.5)*590,z=(Math.random()-.5)*560;if(Math.abs(x)<22||Math.abs(z)<22)continue;addTree(x,z)}
  // skyline landmark, marina lights and promenade
  box(scene,-72,42,-96,14,84,14,0x405865);for(let y=12;y<82;y+=10)box(scene,-72,y,-88.8,10,1.4,.12,0x8bd9e8);
@@ -97,7 +118,7 @@ function buildWorld(){
  // Streetside sidewalks, planted medians and repeating street lamps.
  for(let z=-300;z<=300;z+=30){box(scene,13,-.02,z,3,.22,24,0x9b9b8d);box(scene,-13,-.02,z,3,.22,24,0x9b9b8d);box(scene,15,3,z, .18,6,.18,0x384650);sphere(scene,15,6.2,z,.25,0xffd99a);box(scene,-15,3,z,.18,6,.18,0x384650);sphere(scene,-15,6.2,z,.25,0xffd99a)}
  car=new THREE.Group();box(car,0,1,0,3.3,1,5.8,0x9d2834);box(car,0,1.83,-.25,2.55,.85,2.9,0x253e4e);for(let sx of [-.72,.72]){box(car,sx,1.22,.72,.52,.55,.55,0x252e38);sphere(car,sx,1.58,.72,.18,0xb78b6a)}box(car,-.72,1.22,-.82,.52,.55,.55,0x252e38);box(car,.72,1.22,-.82,.52,.55,.55,0x252e38);for(let x of [-1.65,1.65])for(let z of [-1.9,1.9]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,16),mat(0x101419));w.rotation.z=Math.PI/2;w.position.set(x,.5,z);car.add(w)}box(car,-.85,1.25,2.94,.55,.18,.08,0xffe9a8);box(car,.85,1.25,2.94,.55,.18,.08,0xffe9a8);scene.add(car);car.position.set(7,0,12);traffic=[];for(let i=0;i<9;i++){let lane=i%2? -5.8:5.8;makeTrafficCar([0x315d86,0x8e3e36,0x777b80,0x28735e,0xc18b42][i%5],lane,-260+i*61,i%2?1:-1,i%3===0?4:2)}
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.domElement.id='gameCanvas';renderer.domElement.style.zIndex='0';document.body.appendChild(renderer.domElement);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;configureRenderer();clock=new THREE.Clock();camera.position.set(0,7,25);camera.lookAt(0,1,0)}
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.domElement.id='gameCanvas';renderer.domElement.style.zIndex='0';document.body.appendChild(renderer.domElement);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;configureRenderer();clock=new THREE.Clock();camera.position.set(0,7,25);camera.lookAt(0,1,0)}
 
 const ASSET_ROOT='https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/';
 function loadGLB(path){return new Promise((resolve,reject)=>gltfLoader.load(ASSET_ROOT+path,g=>resolve(g),undefined,reject))}
@@ -112,7 +133,7 @@ async function loadRealModels(){
  if(a.car&&car){while(car.children.length)car.remove(car.children[0]);car.add(fitGLB(cloneGLB(a.car),2.1))}
  if(a.traffic){for(let t of traffic){while(t.children.length)t.remove(t.children[0]);t.add(fitGLB(cloneGLB(a.traffic),2.05))}}
  if(a.tree){for(let i=0;i<10;i++){let p=cloneGLB(a.tree);fitGLB(p,8);p.position.set((Math.random()-.5)*560,0,(Math.random()-.5)*540);scene.add(p)}}
- if(a.building){for(let i=0;i<14;i++){let p=cloneGLB(a.building);fitGLB(p,24+Math.random()*25);p.position.set((Math.random()-.5)*500,0,(Math.random()-.5)*500);scene.add(p)}}if(a.road){let p=cloneGLB(a.road);fitGLB(p,1);p.scale.set(18,18,18);p.position.set(0,-.08,0);scene.add(p)}if(a.roadStraight){for(let z=-280;z<=280;z+=40){let p=cloneGLB(a.roadStraight);fitGLB(p,1);p.scale.set(18,18,18);p.position.set(0,-.09,z);scene.add(p)}}
+ if(a.building){for(let i=0;i<4;i++){let p=cloneGLB(a.building);fitGLB(p,38+i*7);p.position.set(-205+i*115,0,-185);scene.add(p)}}if(a.road){let p=cloneGLB(a.road);fitGLB(p,1);p.scale.set(18,18,18);p.position.set(0,-.08,0);scene.add(p)}if(a.roadStraight){for(let z=-280;z<=280;z+=40){let p=cloneGLB(a.roadStraight);fitGLB(p,1);p.scale.set(18,18,18);p.position.set(0,-.09,z);scene.add(p)}}
  const loaded=Object.keys(a).filter(k=>a[k]).length;toast(loaded+' of '+keys.length+' external 3D asset groups loaded');
 }
 
