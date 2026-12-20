@@ -78,7 +78,7 @@ small,.muted{color:#91a6b6}.credit{margin-top:40px;font-size:11px;letter-spacing
 (()=> {
 const $=id=>document.getElementById(id);
 let scene,camera,renderer,clock,player,car,active=false,paused=false,inCar=false,character=0,yaw=0,speed=0,quality='Medium',fps=60,lastFrame=0;
-const keys={},outfitColors=['#263e70','#873d76'], outfitNames=['street','street'];
+const keys={};let outfitColors=['#263e70','#873d76'], outfitNames=['street','street'];
 const mats={};
 function material(color,rough=.85){return new THREE.MeshStandardMaterial({color,roughness:rough})}
 function addBox(parent,x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));m.position.set(x,y,z);parent.add(m);return m}
