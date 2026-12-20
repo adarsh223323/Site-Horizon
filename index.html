@@ -1,15 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Site Horizon</title>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Site Horizon</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111c;color:#fff;font-family:system-ui,Arial}canvas{display:block}#screen{position:fixed;inset:0;pointer-events:none}#menu{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(130deg,#06101deF,#12334dcc),url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=80') center/cover;pointer-events:auto}h1{font-size:clamp(42px,9vw,86px);letter-spacing:.12em;margin:0;text-shadow:0 5px 30px #000}#menu p{color:#c9d8e8;letter-spacing:.2em}button{border:1px solid #8bd8ff;background:#0b263be8;color:white;border-radius:12px;padding:13px 24px;font-size:16px;margin:7px;cursor:pointer}button:active{background:#17618a}#hud{display:none;position:absolute;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:14px;background:#06111dcc;padding:10px 14px;border-radius:12px;font-size:13px}.right{position:absolute;right:14px;top:14px}.bottom{position:absolute;bottom:15px;left:15px;font-size:12px;color:#d5e5ef;background:#06111dbb;padding:8px 12px;border-radius:10px}.controls{position:absolute;bottom:18px;right:18px;display:flex;gap:10px;align-items:end;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:5px}.ctrl{width:54px;height:54px;padding:0;margin:0;border-radius:50%;background:#0b263bbd;touch-action:none}.actions{display:grid;grid-template-columns:repeat(2,62px);gap:7px}.actions button{width:62px;height:52px;padding:0;margin:0;font-size:11px}#toast{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#06111ddd;padding:9px 14px;border-radius:9px;font-size:13px}#pause{display:none;position:absolute;inset:0;background:#020914cc;place-content:center;text-align:center;pointer-events:auto}#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #ffffff88;border-radius:50%}
+@media(min-width:800px){.controls{opacity:.72}.pad{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,62px)}.ctrl{width:62px;height:62px}}
+</style></head>
 <body>
-  <main>
-    <h1>Site Horizon</h1>
-    <p>Game development is starting.</p>
-    <p>Created by Adarsh Yadav.</p>
-  </main>
-</body>
-</html>
+<div id="menu"><h1>SITE HORIZON</h1><p>AN OPEN WORLD BEGINS HERE</p><button id="start">START GAME</button><button id="options">OPTIONS</button><small>Created by Adarsh Yadav</small></div>
+<div id="hud"><div class="top"><b id="who">ADAM</b> · COASTLINE CITY<br><span id="mission">Explore the city</span></div><div class="right"><button id="swap">SWAP CHARACTER</button><button id="pauseBtn">Ⅱ</button></div><div class="bottom" id="stats">WASD / arrows to move · E enter/exit car · Q swap · Space jump</div><div id="cross"></div><div class="controls"><div class="pad"><button class="ctrl" data-k="ArrowUp" style="grid-column:2">▲</button><button class="ctrl" data-k="ArrowLeft">◀</button><button class="ctrl" data-k="ArrowDown">▼</button><button class="ctrl" data-k="ArrowRight">▶</button></div><div class="actions"><button id="jump">JUMP</button><button id="enter">ENTER</button></div></div></div>
+<div id="pause"><h2>PAUSED</h2><button id="resume">RESUME</button><button id="home">MAIN MENU</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{const $=id=>document.getElementById(id);let scene,camera,renderer,clock,player,car,world=[],active=false,paused=false,inCar=false,character=0,speed=0;const keys={};let yaw=0;
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.86})}
+function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);scene.add(o);return o}
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc8e8);scene.fog=new THREE.Fog(0x8cc8e8,90,360);camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=false;document.body.appendChild(renderer.domElement);clock=new THREE.Clock();
+scene.add(new THREE.HemisphereLight(0xd9efff,0x56634d,2));const sun=new THREE.DirectionalLight(0xffedc5,2);sun.position.set(-70,100,40);scene.add(sun);
+box(0,-.7,0,500,1,500,mat(0x6b9b62));box(0,-.1,0,18,.2,500,mat(0x303942));box(0,-.09,0,500,.2,16,mat(0x303942));
+for(let i=-220;i<=220;i+=28){for(let j=-220;j<=220;j+=28){if(Math.abs(i)<18||Math.abs(j)<18)continue;const h=10+Math.random()*38,w=12+Math.random()*7;const b=box(i,h/2,j,w,h,w,mat([0x9aa9b5,0xc3b7a2,0x6d8795,0xaaaeb2][Math.floor(Math.random()*4)]));b.userData.building=true;for(let y=4;y<h-2;y+=5)for(let x=-w/2+2;x<w/2-1;x+=4){box(i+x,y,j+w/2+.02,1.3,1.5,.08,mat(0x9bd5df));}}}
+for(let i=0;i<100;i++){let x=(Math.random()-.5)*440,z=(Math.random()-.5)*440;if(Math.abs(x)<15||Math.abs(z)<15)continue;let trunk=box(x,2,z,1,4,1,mat(0x684a30));let crown=new THREE.Mesh(new THREE.SphereGeometry(3.5,7,6),mat(0x2d7046));crown.position.set(x,5,z);scene.add(crown)}
+// waterfront
+box(0,-.5,-245,500,.2,30,mat(0x287fa4));
+player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1.15,4,8),mat(0x263e70));body.position.y=1.2;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,10,8),mat(0xc88e68));head.position.y=2.15;player.add(head);scene.add(player);player.position.set(0,0,12);
+car=new THREE.Group();const shell=new THREE.Mesh(new THREE.BoxGeometry(3.2,1,5.5),mat(0xb22e35));shell.position.y=1;car.add(shell);const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.5,1,2.6),mat(0x283d4d));cabin.position.set(0,1.8,-.2);car.add(cabin);for(const x of [-1.55,1.55])for(const z of [-1.8,1.8]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x,.55,z);car.add(w)}scene.add(car);car.position.set(5,0,10);animate()}
+function animate(){requestAnimationFrame(animate);if(!renderer)return;let dt=Math.min(clock.getDelta(),.04);if(active&&!paused)update(dt);renderer.render(scene,camera)}
+function update(dt){let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0);if(inCar){speed+=(forward*22-speed*2.1)*dt;yaw+=turn*dt*1.8;car.rotation.y=yaw;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;player.position.copy(car.position)}else{yaw+=turn*dt*2.2;let v=forward*12*dt;player.position.x+=Math.sin(yaw)*v;player.position.z+=Math.cos(yaw)*v;player.rotation.y=yaw}
+let target=inCar?car.position:player.position;let offset=new THREE.Vector3(Math.sin(yaw)*-10,6,Math.cos(yaw)*-10);camera.position.lerp(new THREE.Vector3(target.x+offset.x,target.y+offset.y+2,target.z+offset.z),.09);camera.lookAt(target.x,target.y+1.5,target.z);$('stats').textContent=inCar?'SPEED '+Math.abs(speed*5|0)+' KM/H · WASD drive · E exit':'WASD / arrows move · E enter car · Q swap · Space jump';}
+function begin(){if(!renderer)init();$('menu').style.display='none';$('hud').style.display='block';active=true;paused=false;$('pause').style.display='none';}
+function toggleCar(){if(!active)return;if(!inCar&&player.position.distanceTo(car.position)<7){inCar=true;speed=0;$('mission').textContent='Drive around the city'}else if(inCar){inCar=false;player.position.x=car.position.x+3;player.position.z=car.position.z;}}
+function swap(){character=1-character;$('who').textContent=character?'KYRIE':'ADAM';player.children[0].material=mat(character?0x873d76:0x263e70)}
+$('start').onclick=begin;$('options').onclick=()=>alert('Options: Mobile touch controls, keyboard and gamepad support. Best performance: Low graphics on phones.');$('enter').onclick=toggleCar;$('swap').onclick=swap;$('jump').onclick=()=>{if(!inCar)player.position.y=1.4,setTimeout(()=>player.position.y=0,280)};$('pauseBtn').onclick=()=>{paused=true;$('pause').style.display='grid'};$('resume').onclick=()=>{paused=false;$('pause').style.display='none'};$('home').onclick=()=>{active=false;$('pause').style.display='none';$('hud').style.display='none';$('menu').style.display='grid'};
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')toggleCar();if(e.code==='KeyQ')swap();if(e.code==='Escape'&&active){paused=!paused;$('pause').style.display=paused?'grid':'none'}});addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
