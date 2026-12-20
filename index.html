@@ -57,12 +57,12 @@ button{position:relative;overflow:hidden;font:800 11px system-ui;letter-spacing:
 const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(parent,x,y,z,w,h,d,c){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);parent.add(m);return m}
 function sphere(parent,x,y,z,r,c){let m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(c));m.position.set(x,y,z);parent.add(m);return m}
-function ellipsoid(parent,x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),mat(color));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m}
+function ellipsoid(parent,x,y,z,sx,sy,sz,color){let material=color&&color.isMaterial?color:mat(color);let m=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m}
 function makePerson(id){let g=new THREE.Group(),cloth=mat(colors[id]),skin=id?0xd39a78:0xb98260,legMat=mat(0x252d37),hair=id?0x211b26:0x29221d;
- ellipsoid(g,0,1.32,0,.39,.57,.23,colors[id]);ellipsoid(g,0,2.04,0,.265,.31,.25,skin);ellipsoid(g,0,2.24,-.025,.27,.18,.26,hair);
+ ellipsoid(g,0,1.32,0,.39,.57,.23,cloth);ellipsoid(g,0,2.04,0,.265,.31,.25,skin);ellipsoid(g,0,2.24,-.025,.27,.18,.26,hair);
  let neck=ellipsoid(g,0,1.78,0,.105,.13,.11,skin);
  let armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.43,1.68,0);armR.position.set(.43,1.68,0);g.add(armL,armR);
- for(let a of [armL,armR]){ellipsoid(a,0,-.22,0,.125,.29,.13,colors[id]);ellipsoid(a,0,-.48,.01,.105,.12,.11,skin)}
+ for(let a of [armL,armR]){ellipsoid(a,0,-.22,0,.125,.29,.13,cloth);ellipsoid(a,0,-.48,.01,.105,.12,.11,skin)}
  let legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.82,0);legR.position.set(.19,.82,0);g.add(legL,legR);
  for(let l of [legL,legR]){let thigh=ellipsoid(l,0,-.22,0,.15,.32,.16,0x303945);ellipsoid(l,0,-.52,.035,.115,.19,.13,0x252d37);ellipsoid(l,0,-.67,.13,.14,.08,.25,0x171d24)}
  g.userData={cloth,arms:[armL,armR],legs:[legL,legR],walk:0,id};g.position.set(id?3:0,0,id?18:12);scene.add(g);return g}
